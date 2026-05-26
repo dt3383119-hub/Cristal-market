@@ -1,735 +1,460 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
   <title>Crystal Market AI</title>
-  <meta name="theme-color" content="#060c18" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Crystal AI" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="theme-color" content="#060c18"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #060c18;
-      --bg2: #0a1020;
-      --bg3: #0d1829;
-      --border: #1a2f4a;
-      --accent: #00d4ff;
-      --accent2: #00ff9d;
-      --red: #ff4d6d;
-      --text: #c8dff0;
-      --muted: #4a6785;
-      --font-mono: 'Share Tech Mono', monospace;
-      --font-ui: 'Rajdhani', sans-serif;
-    }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow: hidden; }
-    ::-webkit-scrollbar { width: 3px; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    /* Layout */
-    #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-
-    /* Header */
-    .header {
-      background: var(--bg2);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex; align-items: center; gap: 10px;
-      flex-shrink: 0;
-    }
-    .header-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2s infinite; }
-    .header-title { font-family: var(--font-mono); font-size: 14px; color: var(--accent); letter-spacing: 2px; }
-    .header-live { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-    /* Alert banner */
-    .alert-banner {
-      background: linear-gradient(135deg, #1a0a00, #2a1500);
-      border-bottom: 1px solid #ff6b0044;
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #ffb347;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      animation: slideDown .3s ease;
-    }
-    .alert-banner.show { display: flex; }
-    @keyframes slideDown { from{transform:translateY(-100%)} to{transform:translateY(0)} }
-
-    /* Nav tabs */
-    .nav-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg2);
-      flex-shrink: 0;
-    }
-    .nav-tab {
-      flex: 1; padding: 10px 4px; background: none; border: none;
-      font-family: var(--font-ui); font-size: 12px; font-weight: 600;
-      letter-spacing: 1px; color: var(--muted); cursor: pointer;
-      border-bottom: 2px solid transparent; transition: all .2s;
-      text-transform: uppercase;
-    }
-    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-    /* Panels */
-    .panel { flex: 1; overflow-y: auto; display: none; flex-direction: column; }
-    .panel.active { display: flex; }
-
-    /* Market Panel */
-    .market-header {
-      padding: 12px 16px;
-      background: var(--bg2);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .selected-price { font-size: 28px; font-weight: 700; font-family: var(--font-mono); color: #fff; }
-    .selected-change { font-size: 14px; font-weight: 700; margin-top: 2px; }
-    .market-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .stat-box { background: var(--bg3); border-radius: 8px; padding: 8px; }
-    .stat-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-    .stat-val { font-size: 12px; color: var(--text); font-family: var(--font-mono); margin-top: 2px; }
-
-    .coin-list { flex: 1; overflow-y: auto; }
-    .coin-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--bg3);
-      cursor: pointer; transition: background .15s;
-    }
-    .coin-item:active { background: var(--bg3); }
-    .coin-item.selected { background: var(--bg3); border-left: 3px solid var(--accent); }
-    .coin-rank { font-size: 10px; color: var(--muted); width: 16px; text-align: center; }
-    .coin-info { flex: 1; }
-    .coin-sym { font-size: 15px; font-weight: 700; color: #fff; }
-    .coin-name { font-size: 11px; color: var(--muted); }
-    .coin-price-wrap { text-align: right; }
-    .coin-price { font-size: 14px; font-family: var(--font-mono); color: var(--text); }
-    .coin-change { font-size: 12px; font-weight: 700; margin-top: 2px; }
-    .coin-spark { flex-shrink: 0; }
-    .up { color: var(--accent2); }
-    .dn { color: var(--red); }
-
-    /* Alert Panel */
-    .alert-list { flex: 1; overflow-y: auto; padding: 12px; }
-    .alert-card {
-      background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 10px;
-    }
-    .alert-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .alert-card-title { font-size: 15px; font-weight: 700; }
-    .alert-card-time { font-size: 10px; color: var(--muted); font-family: var(--font-mono); }
-    .alert-card-body { font-size: 13px; line-height: 1.6; color: var(--text); }
-    .alert-card-action {
-      margin-top: 12px; padding: 8px 14px;
-      background: var(--accent); color: var(--bg); border: none;
-      border-radius: 8px; font-family: var(--font-ui); font-size: 13px;
-      font-weight: 700; cursor: pointer; width: 100%; letter-spacing: 1px;
-    }
-    .alert-empty { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; }
-
-    /* Chat Panel */
-    .chat-wrap { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { display: flex; gap: 8px; align-items: flex-end; }
-    .msg.user { flex-direction: row-reverse; }
-    .msg-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-    .msg-bubble {
-      max-width: 80%; padding: 10px 14px; border-radius: 14px;
-      font-size: 14px; line-height: 1.6; white-space: pre-wrap;
-    }
-    .msg.ai .msg-bubble { background: var(--bg3); border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; }
-    .msg.user .msg-bubble { background: #0e2a47; color: #a8d4f5; border-radius: 14px 14px 4px 14px; }
-    .typing { display: flex; gap: 4px; padding: 12px 14px; }
-    .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bounce .8s infinite; }
-    .typing span:nth-child(2) { animation-delay: .15s; }
-    .typing span:nth-child(3) { animation-delay: .3s; }
-    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-
-    .quick-prompts { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; flex-shrink: 0; border-top: 1px solid var(--border); background: var(--bg2); }
-    .quick-prompts::-webkit-scrollbar { display: none; }
-    .qbtn {
-      background: var(--bg3); border: 1px solid var(--border);
-      color: var(--muted); padding: 6px 12px; border-radius: 20px;
-      font-size: 12px; font-family: var(--font-ui); font-weight: 500;
-      white-space: nowrap; cursor: pointer; transition: all .2s; flex-shrink: 0;
-    }
-    .qbtn:active { border-color: var(--accent); color: var(--accent); }
-
-    .chat-input-wrap {
-      display: flex; gap: 8px; padding: 10px 12px;
-      background: var(--bg2); border-top: 1px solid var(--border); flex-shrink: 0;
-    }
-    .chat-input {
-      flex: 1; background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 22px; padding: 10px 16px;
-      color: var(--text); font-family: var(--font-ui); font-size: 14px;
-      outline: none; resize: none; max-height: 80px;
-    }
-    .chat-input:focus { border-color: #00d4ff44; }
-    .send-btn {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: var(--accent); border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; flex-shrink: 0; transition: transform .1s;
-    }
-    .send-btn:active { transform: scale(.92); }
-    .send-btn:disabled { background: var(--bg3); cursor: not-allowed; }
-
-    /* Orders Panel */
-    .orders-list { flex: 1; overflow-y: auto; padding: 12px; }
-    .order-card {
-      background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 10px;
-    }
-    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .order-action { font-size: 16px; font-weight: 700; }
-    .order-status {
-      font-size: 10px; padding: 3px 10px; border-radius: 20px;
-      font-family: var(--font-mono); font-weight: 600;
-    }
-    .status-pending { background: #0e2a47; color: #4a9eff; }
-    .status-confirmed { background: #003d20; color: var(--accent2); }
-    .status-cancelled { background: #3d0011; color: var(--red); }
-    .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin-bottom: 10px; }
-    .order-field { }
-    .order-field-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
-    .order-field-val { color: var(--text); font-family: var(--font-mono); margin-top: 2px; }
-    .order-reason { font-size: 12px; color: #6b98c2; font-style: italic; margin-bottom: 10px; line-height: 1.5; }
-    .order-btns { display: flex; gap: 8px; }
-    .order-btn {
-      flex: 1; padding: 9px; border: none; border-radius: 8px;
-      font-family: var(--font-ui); font-size: 13px; font-weight: 700;
-      cursor: pointer; letter-spacing: .5px; transition: opacity .2s;
-    }
-    .order-btn:active { opacity: .7; }
-    .btn-confirm { background: var(--accent2); color: #000; }
-    .btn-cancel { background: var(--bg2); border: 1px solid var(--border); color: var(--muted); }
-    .order-time { font-size: 10px; color: var(--bg3); margin-top: 8px; font-family: var(--font-mono); }
-
-    /* Settings Panel */
-    .settings-wrap { flex: 1; overflow-y: auto; padding: 16px; }
-    .settings-section { margin-bottom: 20px; }
-    .settings-title { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-    .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bg3); }
-    .settings-item-label { font-size: 14px; font-weight: 500; }
-    .settings-item-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .toggle { width: 44px; height: 24px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0; }
-    .toggle.on { background: var(--accent); border-color: var(--accent); }
-    .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: left .2s; }
-    .toggle.on::after { left: 22px; }
-    .threshold-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; color: var(--text); font-family: var(--font-mono); font-size: 14px; width: 80px; text-align: center; outline: none; }
-    .install-btn {
-      width: 100%; padding: 14px; background: linear-gradient(135deg, var(--accent), #0099cc);
-      border: none; border-radius: 12px; color: var(--bg); font-family: var(--font-ui);
-      font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px; margin-top: 8px;
-    }
-    .install-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 1.5; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#060c18;--bg2:#0a1020;--bg3:#0d1829;--border:#1a2f4a;--accent:#00d4ff;--green:#00ff9d;--red:#ff4d6d;--text:#c8dff0;--muted:#4a6785;--mono:'Share Tech Mono',monospace;--ui:'Rajdhani',sans-serif}
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--ui);overflow:hidden}
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--border)}
+    #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+    /* HEADER */
+    .hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .hdot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite}
+    .htitle{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:2px}
+    .hlive{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+    .ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    /* ALERT */
+    .abanner{background:linear-gradient(135deg,#1a0500,#2a0d00);border-bottom:1px solid #ff6b0044;padding:8px 16px;font-size:13px;color:#ffb347;display:none;align-items:center;gap:8px;font-family:var(--mono)}
+    .abanner.show{display:flex}
+    /* TABS */
+    .tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+    .tab{flex:1;padding:10px 2px;background:none;border:none;font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase}
+    .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+    /* PANELS */
+    .panel{flex:1;overflow-y:auto;display:none;flex-direction:column}
+    .panel.on{display:flex}
+    /* ATH HERO */
+    .ath-hero{background:linear-gradient(135deg,#060c18,#0a1528);border-bottom:1px solid var(--border);padding:16px;flex-shrink:0}
+    .ath-badge{display:inline-block;background:#00d4ff22;border:1px solid #00d4ff44;color:var(--accent);font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px;letter-spacing:2px}
+    .ath-price{font-size:32px;font-weight:700;font-family:var(--mono);color:#fff;letter-spacing:1px}
+    .ath-usdt{font-size:13px;color:var(--muted);margin-top:2px}
+    .ath-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .ath-box{background:var(--bg3);border-radius:8px;padding:8px;border:1px solid var(--border)}
+    .ath-box-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    .ath-box-val{font-size:13px;font-family:var(--mono);margin-top:3px}
+    /* CHART */
+    .chart-wrap{padding:12px 16px;flex-shrink:0}
+    .chart-title{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+    /* OTHER COINS */
+    .section-title{font-size:10px;color:var(--muted);letter-spacing:2px;padding:10px 16px 6px;text-transform:uppercase;border-top:1px solid var(--border)}
+    .coin-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bg3);cursor:pointer}
+    .coin-item:active{background:var(--bg3)}
+    .csym{font-size:14px;font-weight:700;color:#fff}
+    .cname{font-size:10px;color:var(--muted)}
+    .cprice{font-size:13px;font-family:var(--mono);text-align:right}
+    .cchg{font-size:11px;font-weight:700;text-align:right;margin-top:2px}
+    .up{color:var(--green)}.dn{color:var(--red)}
+    /* CHAT */
+    .chat-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .msg{display:flex;gap:8px;align-items:flex-end}
+    .msg.u{flex-direction:row-reverse}
+    .avatar{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .bubble{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+    .msg.ai .bubble{background:var(--bg3);border:1px solid var(--border);border-radius:14px 14px 14px 4px}
+    .msg.u .bubble{background:#0e2a47;color:#a8d4f5;border-radius:14px 14px 4px 14px}
+    .typing{display:flex;gap:4px;padding:10px 14px}
+    .typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bop .8s infinite}
+    .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+    @keyframes bop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .qprompts{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;flex-shrink:0;border-top:1px solid var(--border);background:var(--bg2)}
+    .qprompts::-webkit-scrollbar{display:none}
+    .qbtn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:20px;font-size:12px;font-family:var(--ui);font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
+    .qbtn:active{border-color:var(--accent);color:var(--accent)}
+    .cinput-wrap{display:flex;gap:8px;padding:10px 12px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+    .cinput{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:22px;padding:10px 16px;color:var(--text);font-family:var(--ui);font-size:14px;outline:none;resize:none;max-height:80px}
+    .cinput:focus{border-color:#00d4ff44}
+    .sbtn{width:42px;height:42px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .sbtn:disabled{background:var(--bg3);cursor:not-allowed}
+    /* ORDERS */
+    .olist{flex:1;overflow-y:auto;padding:12px}
+    .ocard{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+    .otop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .oaction{font-size:16px;font-weight:700}
+    .ostatus{font-size:10px;padding:3px 10px;border-radius:20px;font-family:var(--mono);font-weight:600}
+    .sp{background:#0e2a47;color:#4a9eff}.sc{background:#003d20;color:var(--green)}.sx{background:#3d0011;color:var(--red)}
+    .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:10px}
+    .olabel{font-size:10px;color:var(--muted);text-transform:uppercase}
+    .oval{font-family:var(--mono);margin-top:2px}
+    .oreason{font-size:12px;color:#6b98c2;font-style:italic;margin-bottom:10px;line-height:1.5}
+    .obtns{display:flex;gap:8px}
+    .obtn{flex:1;padding:9px;border:none;border-radius:8px;font-family:var(--ui);font-size:13px;font-weight:700;cursor:pointer}
+    .bconf{background:var(--green);color:#000}.bcanc{background:var(--bg2);border:1px solid var(--border);color:var(--muted)}
+    .empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:14px;line-height:2}
   </style>
 </head>
 <body>
 <div id="app">
-  <!-- Header -->
-  <div class="header">
-    <div class="header-dot"></div>
-    <span class="header-title">CRYSTAL MARKET AI</span>
-    <div class="header-live">
-      <div class="live-dot"></div>
-      <span id="last-update">--:--</span>
-    </div>
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdot"></div>
+    <span class="htitle">CRYSTAL MARKET AI</span>
+    <div class="hlive"><div class="ldot"></div><span id="upd">--:--</span></div>
   </div>
-
-  <!-- Alert Banner -->
-  <div class="alert-banner" id="alert-banner">
-    <span>⚡</span>
-    <span id="alert-banner-text"></span>
-    <span style="margin-left:auto;cursor:pointer;font-size:16px" onclick="closeAlertBanner()">×</span>
+  <!-- ALERT -->
+  <div class="abanner" id="abanner">
+    <span>⚡</span><span id="atxt"></span>
+    <span style="margin-left:auto;font-size:18px;cursor:pointer" onclick="document.getElementById('abanner').classList.remove('show')">×</span>
   </div>
-
-  <!-- Nav Tabs -->
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('market')">📊 Thị Trường</button>
-    <button class="nav-tab" onclick="switchTab('chat')">🤖 AI Chat</button>
-    <button class="nav-tab" onclick="switchTab('orders')">📋 Lệnh</button>
-    <button class="nav-tab" onclick="switchTab('settings')">⚙️</button>
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="sw('market',this)">📊 ATH</button>
+    <button class="tab" onclick="sw('chat',this)">🤖 AI Chat</button>
+    <button class="tab" id="tab-orders" onclick="sw('orders',this)">📋 Lệnh</button>
+    <button class="tab" onclick="sw('settings',this)">⚙️ Cài</button>
   </div>
 
   <!-- MARKET PANEL -->
-  <div class="panel active" id="panel-market">
-    <div class="market-header" id="market-header">
-      <div style="display:flex;align-items:baseline;gap:10px">
-        <div class="selected-price" id="sel-price">---</div>
-        <div class="selected-change" id="sel-change">--</div>
-      </div>
-      <div class="market-stats" id="market-stats">
-        <div class="stat-box"><div class="stat-label">VOL 24H</div><div class="stat-val" id="sel-vol">---</div></div>
-        <div class="stat-box"><div class="stat-label">MKT CAP</div><div class="stat-val" id="sel-cap">---</div></div>
-        <div class="stat-box"><div class="stat-label">HIGH</div><div class="stat-val" id="sel-high">---</div></div>
-        <div class="stat-box"><div class="stat-label">LOW</div><div class="stat-val" id="sel-low">---</div></div>
+  <div class="panel on" id="panel-market">
+    <!-- ATH Hero -->
+    <div class="ath-hero">
+      <div class="ath-badge">ATH / USDT · OKX</div>
+      <div class="ath-price" id="ath-price">0.000000</div>
+      <div class="ath-usdt" id="ath-usd">≈ $0.000000</div>
+      <div class="ath-grid">
+        <div class="ath-box">
+          <div class="ath-box-label">24h %</div>
+          <div class="ath-box-val" id="ath-chg">--</div>
+        </div>
+        <div class="ath-box">
+          <div class="ath-box-label">High</div>
+          <div class="ath-box-val" id="ath-high">--</div>
+        </div>
+        <div class="ath-box">
+          <div class="ath-box-label">Low</div>
+          <div class="ath-box-val" id="ath-low">--</div>
+        </div>
+        <div class="ath-box">
+          <div class="ath-box-label">Volume</div>
+          <div class="ath-box-val" id="ath-vol">--</div>
+        </div>
+        <div class="ath-box">
+          <div class="ath-box-label">Open</div>
+          <div class="ath-box-val" id="ath-open">--</div>
+        </div>
+        <div class="ath-box">
+          <div class="ath-box-label">Trạng thái</div>
+          <div class="ath-box-val" id="ath-signal" style="color:var(--accent)">--</div>
+        </div>
       </div>
     </div>
-    <div class="coin-list" id="coin-list">
-      <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">⏳ Đang tải dữ liệu...</div>
+    <!-- Sparkline -->
+    <div class="chart-wrap">
+      <div class="chart-title">BIẾN ĐỘNG GIÁ (24 NẾN GẦN NHẤT)</div>
+      <svg id="sparkline" width="100%" height="60" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
     </div>
+    <!-- Other coins -->
+    <div class="section-title">CÁC ĐỒNG KHÁC</div>
+    <div id="coin-list"><div class="empty" style="padding:20px;font-size:12px">⏳ Đang tải...</div></div>
   </div>
 
   <!-- CHAT PANEL -->
-  <div class="panel" id="panel-chat" style="display:none">
-    <div class="chat-wrap" id="chat-wrap">
+  <div class="panel" id="panel-chat">
+    <div class="chat-body" id="chat-body">
       <div class="msg ai">
-        <div class="msg-avatar">🤖</div>
-        <div class="msg-bubble">Xin chào! Tôi là Crystal AI 🔮<br><br>Tôi theo dõi thị trường 24/7 và sẽ <b>tự động cảnh báo</b> khi có biến động lớn.<br><br>Hỏi tôi bất cứ điều gì về crypto!</div>
+        <div class="avatar">🤖</div>
+        <div class="bubble">Xin chào! Tôi là Crystal AI 🔮<br><br>Tôi đang theo dõi <b>ATH/USDT</b> trên OKX cho bạn 24/7.<br><br>Hỏi tôi bất cứ điều gì về ATH hoặc thị trường crypto!</div>
       </div>
     </div>
-    <div class="quick-prompts">
-      <button class="qbtn" onclick="quickAsk('Phân tích BTC hiện tại')">BTC hôm nay?</button>
-      <button class="qbtn" onclick="quickAsk('Nên mua coin nào lúc này?')">Nên mua gì?</button>
-      <button class="qbtn" onclick="quickAsk('Gợi ý lệnh mua ETH với 200$')">Lệnh ETH</button>
-      <button class="qbtn" onclick="quickAsk('Tổng quan thị trường crypto hôm nay')">Tổng quan</button>
-      <button class="qbtn" onclick="quickAsk('Coin nào đang giảm mạnh nhất?')">Giảm mạnh?</button>
+    <div class="qprompts">
+      <button class="qbtn" onclick="qa('Phân tích ATH hiện tại, nên mua không?')">ATH hôm nay?</button>
+      <button class="qbtn" onclick="qa('Gợi ý lệnh mua ATH với 50 USDT')">Lệnh mua ATH</button>
+      <button class="qbtn" onclick="qa('ATH đang ở vùng hỗ trợ hay kháng cự?')">Hỗ trợ/kháng cự</button>
+      <button class="qbtn" onclick="qa('Nên đặt TP SL ở đâu cho ATH?')">TP/SL ATH</button>
+      <button class="qbtn" onclick="qa('Tổng quan thị trường crypto hôm nay')">Tổng quan</button>
     </div>
-    <div class="chat-input-wrap">
-      <textarea class="chat-input" id="chat-input" placeholder="Hỏi AI về thị trường..." rows="1"
-        oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
-      <button class="send-btn" id="send-btn" onclick="sendChat()">➤</button>
+    <div class="cinput-wrap">
+      <textarea class="cinput" id="cinput" placeholder="Hỏi AI về ATH hoặc thị trường..." rows="1"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
+      <button class="sbtn" id="sbtn" onclick="send()">➤</button>
     </div>
   </div>
 
   <!-- ORDERS PANEL -->
-  <div class="panel" id="panel-orders" style="display:none">
-    <div class="orders-list" id="orders-list">
-      <div class="alert-empty">📋 Chưa có lệnh nào<br><br>Hỏi AI để nhận gợi ý lệnh!</div>
-    </div>
+  <div class="panel" id="panel-orders">
+    <div class="olist" id="olist"><div class="empty">📋 Chưa có lệnh nào<br>Hỏi AI để nhận gợi ý!</div></div>
   </div>
 
   <!-- SETTINGS PANEL -->
-  <div class="panel" id="panel-settings" style="display:none">
-    <div class="settings-wrap">
-      <div class="settings-section">
-        <div class="settings-title">🔔 Cảnh Báo Giá</div>
-        <div class="settings-item">
-          <div>
-            <div class="settings-item-label">Bật cảnh báo biến động</div>
-            <div class="settings-item-desc">Thông báo khi giá thay đổi mạnh</div>
-          </div>
-          <div class="toggle on" id="toggle-alert" onclick="toggleAlert()"></div>
-        </div>
-        <div class="settings-item">
-          <div>
-            <div class="settings-item-label">Ngưỡng cảnh báo</div>
-            <div class="settings-item-desc">Cảnh báo khi biến động ≥ X%</div>
-          </div>
-          <input class="threshold-input" id="threshold-input" type="number" value="5" min="1" max="50" />
-        </div>
-        <div class="settings-item">
-          <div>
-            <div class="settings-item-label">Tự động kiểm tra</div>
-            <div class="settings-item-desc">Mỗi 60 giây</div>
-          </div>
-          <div style="font-size:12px;color:var(--accent);font-family:var(--font-mono)">BẬT</div>
-        </div>
+  <div class="panel" id="panel-settings">
+    <div style="padding:16px;overflow-y:auto;flex:1">
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border)">🔔 CẢNH BÁO</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bg3)">
+        <div><div style="font-size:14px;font-weight:600">Ngưỡng cảnh báo ATH</div><div style="font-size:11px;color:var(--muted)">Báo khi giá thay đổi ≥ X%</div></div>
+        <input id="thr" type="number" value="3" min="1" max="50" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:var(--mono);font-size:14px;width:70px;text-align:center;outline:none"/>
       </div>
-
-      <div class="settings-section">
-        <div class="settings-title">📱 Cài Về Điện Thoại</div>
-        <div class="settings-item">
-          <div>
-            <div class="settings-item-label">Android (Chrome)</div>
-            <div class="settings-item-desc">Menu ⋮ → "Thêm vào màn hình chính"</div>
-          </div>
-          <span style="font-size:20px">🤖</span>
-        </div>
-        <button class="install-btn" id="install-btn" onclick="installPWA()" style="display:none">
-          📲 Cài App Ngay
-        </button>
-        <div class="install-note" id="install-note">
-          Mở trang này trên Chrome Android → nhấn menu ⋮ ở góc trên phải → chọn "Thêm vào màn hình chính"
-        </div>
+      <div style="margin-top:20px;font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border)">📱 CÀI VỀ MÀN HÌNH</div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;line-height:1.9;font-size:14px">
+        <b style="color:var(--accent)">Android (Cốc Cốc / Chrome):</b><br>
+        1. Mở link app trên trình duyệt<br>
+        2. Nhấn menu <b style="color:var(--accent)">⋮</b> góc trên phải<br>
+        3. Chọn <b style="color:var(--accent)">"Thêm vào màn hình chính"</b><br>
+        4. Nhấn Thêm → Xong! 🎉
       </div>
-
-      <div class="settings-section">
-        <div class="settings-title">ℹ️ Thông Tin</div>
-        <div class="settings-item">
-          <div><div class="settings-item-label">Dữ liệu</div><div class="settings-item-desc">CoinGecko API (miễn phí)</div></div>
-          <span style="font-size:11px;color:var(--accent);font-family:var(--font-mono)">LIVE</span>
-        </div>
-        <div class="settings-item">
-          <div><div class="settings-item-label">AI</div><div class="settings-item-desc">Claude Sonnet (Anthropic)</div></div>
-          <span style="font-size:11px;color:var(--accent2);font-family:var(--font-mono)">ON</span>
-        </div>
+      <div style="margin-top:12px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);line-height:1.7">
+        📡 Dữ liệu ATH: <span style="color:var(--accent)">OKX API</span><br>
+        📡 Coin khác: <span style="color:var(--accent)">CoinGecko API</span><br>
+        🤖 AI: <span style="color:var(--accent)">Claude Sonnet</span><br>
+        🔄 Cập nhật: <span style="color:var(--accent)">mỗi 30 giây</span>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-// ====== STATE ======
-const COINS = [
-  {id:'bitcoin',sym:'BTC',name:'Bitcoin'},
-  {id:'ethereum',sym:'ETH',name:'Ethereum'},
-  {id:'binancecoin',sym:'BNB',name:'BNB'},
-  {id:'solana',sym:'SOL',name:'Solana'},
-  {id:'ripple',sym:'XRP',name:'XRP'},
-  {id:'cardano',sym:'ADA',name:'Cardano'},
-  {id:'dogecoin',sym:'DOGE',name:'Dogecoin'},
-  {id:'tron',sym:'TRX',name:'TRON'},
-];
-let prices = {};
-let selected = 'bitcoin';
-let orders = JSON.parse(localStorage.getItem('orders') || '[]');
-let chatHistory = [];
-let alertEnabled = true;
-let prevPrices = {};
-let deferredPrompt = null;
-let activeTab = 'market';
+// ── STATE ──
+let athData={}, cgData={}, prevAth=0, history30=[], orders=JSON.parse(localStorage.getItem('ath_orders')||'[]'), chatHist=[];
 
-// ====== UTILS ======
-const fmtPrice = p => p >= 1000 ? p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : p >= 1 ? p.toFixed(4) : p.toFixed(6);
-const fmtUSD = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
-const fmtK = n => n >= 1e9 ? `$${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n/1e6).toFixed(0)}M` : `$${n.toFixed(0)}`;
+// ── FORMAT ──
+const fp6=p=>parseFloat(p).toFixed(6);
+const fp4=p=>parseFloat(p).toFixed(4);
+const fk=n=>n>=1e9?`${(n/1e9).toFixed(1)}B`:n>=1e6?`${(n/1e6).toFixed(1)}M`:n>=1e3?`${(n/1e3).toFixed(0)}K`:`${n.toFixed(0)}`;
 
-// ====== SPARKLINE ======
-function sparklineSVG(data, color) {
-  if (!data || data.length < 2) return '';
-  const min = Math.min(...data), max = Math.max(...data);
-  const range = max - min || 1;
-  const w = 60, h = 24;
-  const pts = data.map((v,i) => `${(i/(data.length-1))*w},${h-((v-min)/range)*h}`).join(' ');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+// ── TABS ──
+function sw(tab,btn){
+  document.querySelectorAll('.panel').forEach(p=>{p.style.display='none';p.classList.remove('on')});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const p=document.getElementById('panel-'+tab);
+  p.style.display='flex';p.classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(tab==='orders')renderOrders();
 }
 
-// ====== TABS ======
-function switchTab(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.panel').forEach(p => { p.style.display='none'; p.classList.remove('active'); });
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  const panel = document.getElementById('panel-'+tab);
-  panel.style.display = 'flex';
-  panel.classList.add('active');
-  event.target.classList.add('active');
-  if (tab === 'orders') renderOrders();
+// ── FETCH ATH FROM OKX ──
+async function fetchATH(){
+  try{
+    const [tickerRes, candleRes] = await Promise.all([
+      fetch('https://www.okx.com/api/v5/market/ticker?instId=ATH-USDT'),
+      fetch('https://www.okx.com/api/v5/market/candles?instId=ATH-USDT&bar=1H&limit=24')
+    ]);
+    const ticker = await tickerRes.json();
+    const candle = await candleRes.json();
+
+    if(ticker.code==='0' && ticker.data.length){
+      const d=ticker.data[0];
+      prevAth = athData.last ? parseFloat(athData.last) : 0;
+      athData=d;
+      const price=parseFloat(d.last);
+      const open=parseFloat(d.open24h);
+      const chgPct=((price-open)/open*100);
+      const up=chgPct>=0;
+
+      document.getElementById('ath-price').textContent=fp6(price);
+      document.getElementById('ath-usd').textContent=`≈ $${fp6(price)}`;
+      document.getElementById('ath-chg').innerHTML=`<span class="${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(chgPct).toFixed(2)}%</span>`;
+      document.getElementById('ath-high').textContent=fp6(d.high24h);
+      document.getElementById('ath-low').textContent=fp6(d.low24h);
+      document.getElementById('ath-vol').textContent=fk(parseFloat(d.volCcy24h));
+      document.getElementById('ath-open').textContent=fp6(d.open24h);
+
+      // Signal
+      const ma=history30.length>0?history30.reduce((a,b)=>a+b,0)/history30.length:price;
+      const sig=price>ma?'📈 TRÊN MA':'📉 DƯỚI MA';
+      document.getElementById('ath-signal').textContent=sig;
+
+      // Check alert
+      if(prevAth>0){
+        const chg=Math.abs((price-prevAth)/prevAth*100);
+        const thr=parseFloat(document.getElementById('thr').value)||3;
+        if(chg>=thr){
+          const dir=price>prevAth?'🚀 TĂNG':'📉 GIẢM';
+          showAlert(`ATH ${dir} ${chg.toFixed(2)}% → ${fp6(price)} USDT`);
+          addChatAlert(price>prevAth, chg, price);
+        }
+      }
+    }
+
+    if(candle.code==='0' && candle.data.length){
+      history30=candle.data.map(c=>parseFloat(c[4])).reverse();
+      drawSpark(history30);
+    }
+
+    document.getElementById('upd').textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){console.log('ATH fetch err',e)}
 }
 
-// ====== FETCH PRICES ======
-async function fetchPrices() {
-  try {
-    const ids = COINS.map(c=>c.id).join(',');
-    const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&sparkline=true&price_change_percentage=24h`);
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    prevPrices = {...prices};
-    data.forEach(c => { prices[c.id] = c; });
-    renderMarket();
-    checkAlerts();
-    document.getElementById('last-update').textContent = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-  } catch(e) { console.log('Fetch error', e); }
+// ── FETCH OTHER COINS ──
+async function fetchOthers(){
+  try{
+    const res=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,binancecoin,ripple&order=market_cap_desc&sparkline=false&price_change_percentage=24h');
+    if(!res.ok)return;
+    cgData=await res.json();
+    renderOthers();
+  }catch(e){}
 }
 
-// ====== RENDER MARKET ======
-function renderMarket() {
-  // Selected coin header
-  const d = prices[selected];
-  if (d) {
-    const ch = d.price_change_percentage_24h || 0;
-    const up = ch >= 0;
-    document.getElementById('sel-price').textContent = '$' + fmtPrice(d.current_price);
-    document.getElementById('sel-change').innerHTML = `<span class="${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(ch).toFixed(2)}% 24h</span>`;
-    document.getElementById('sel-vol').textContent = fmtK(d.total_volume);
-    document.getElementById('sel-cap').textContent = fmtK(d.market_cap);
-    document.getElementById('sel-high').textContent = '$'+fmtPrice(d.high_24h);
-    document.getElementById('sel-low').textContent = '$'+fmtPrice(d.low_24h);
-  }
-
-  // Coin list
-  const list = document.getElementById('coin-list');
-  list.innerHTML = COINS.map((c,i) => {
-    const d = prices[c.id];
-    if (!d) return '';
-    const ch = d.price_change_percentage_24h || 0;
-    const up = ch >= 0;
-    const spark = sparklineSVG(d.sparkline_in_7d?.price?.slice(-24), up?'#00ff9d':'#ff4d6d');
-    return `<div class="coin-item${selected===c.id?' selected':''}" onclick="selectCoin('${c.id}')">
-      <div class="coin-rank">${i+1}</div>
-      <div class="coin-info">
-        <div class="coin-sym">${c.sym}</div>
-        <div class="coin-name">${c.name}</div>
-      </div>
-      <div class="coin-spark">${spark}</div>
-      <div class="coin-price-wrap">
-        <div class="coin-price">$${fmtPrice(d.current_price)}</div>
-        <div class="coin-change ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(ch).toFixed(2)}%</div>
-      </div>
+function renderOthers(){
+  const list=document.getElementById('coin-list');
+  if(!cgData.length)return;
+  list.innerHTML=cgData.map(c=>{
+    const ch=c.price_change_percentage_24h||0,up=ch>=0;
+    const price=c.current_price>=1?c.current_price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):c.current_price.toFixed(6);
+    return`<div class="coin-item">
+      <div style="flex:1"><div class="csym">${c.symbol.toUpperCase()}</div><div class="cname">${c.name}</div></div>
+      <div><div class="cprice">$${price}</div><div class="cchg ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(ch).toFixed(2)}%</div></div>
     </div>`;
   }).join('');
 }
 
-function selectCoin(id) {
-  selected = id;
-  renderMarket();
+// ── SPARKLINE ──
+function drawSpark(data){
+  if(!data||data.length<2)return;
+  const svg=document.getElementById('sparkline');
+  const W=300,H=60,min=Math.min(...data),max=Math.max(...data),r=max-min||1;
+  const pts=data.map((v,i)=>`${(i/(data.length-1))*W},${H-((v-min)/r)*(H-4)+2}`).join(' ');
+  const last=parseFloat(athData.last||0);
+  const up=last>=data[0];
+  svg.innerHTML=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${up?'#00ff9d':'#ff4d6d'}" stop-opacity=".3"/><stop offset="100%" stop-color="${up?'#00ff9d':'#ff4d6d'}" stop-opacity="0"/></linearGradient></defs>
+  <polygon points="${pts} ${W},${H} 0,${H}" fill="url(#lg)"/>
+  <polyline points="${pts}" fill="none" stroke="${up?'#00ff9d':'#ff4d6d'}" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
-// ====== ALERTS ======
-function checkAlerts() {
-  if (!alertEnabled) return;
-  const threshold = parseFloat(document.getElementById('threshold-input').value) || 5;
-  COINS.forEach(c => {
-    const cur = prices[c.id];
-    const prev = prevPrices[c.id];
-    if (!cur || !prev) return;
-    const change = ((cur.current_price - prev.current_price) / prev.current_price) * 100;
-    if (Math.abs(change) >= threshold) {
-      const dir = change > 0 ? '🚀 TĂNG' : '📉 GIẢM';
-      const msg = `${c.sym} ${dir} ${Math.abs(change).toFixed(2)}% → $${fmtPrice(cur.current_price)}`;
-      showAlertBanner(msg);
-      addAlert(c, change, cur.current_price);
-      triggerAIAlert(c, change, cur.current_price);
-    }
-  });
+// ── ALERT ──
+function showAlert(txt){
+  document.getElementById('atxt').textContent=txt;
+  document.getElementById('abanner').classList.add('show');
+  setTimeout(()=>document.getElementById('abanner').classList.remove('show'),10000);
+}
+function addChatAlert(up,chg,price){
+  const body=document.getElementById('chat-body');
+  const el=document.createElement('div');
+  el.style.cssText=`background:${up?'#003d1a':'#3d001a'};border:1px solid ${up?'#00ff9d44':'#ff4d6d44'};border-radius:10px;padding:10px 14px;font-size:13px`;
+  el.innerHTML=`⚡ <b>ATH</b> ${up?'tăng':'giảm'} <b>${chg.toFixed(2)}%</b> → ${fp6(price)} USDT &nbsp;<button onclick="qa('ATH vừa ${up?'tăng':'giảm'} ${chg.toFixed(1)}%, tôi nên làm gì ngay bây giờ?')" style="background:var(--accent);color:#000;border:none;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer">Hỏi AI</button>`;
+  body.appendChild(el);body.scrollTop=body.scrollHeight;
 }
 
-function showAlertBanner(text) {
-  const banner = document.getElementById('alert-banner');
-  document.getElementById('alert-banner-text').textContent = text;
-  banner.classList.add('show');
-  setTimeout(() => banner.classList.remove('show'), 8000);
+// ── AI CHAT ──
+function buildCtx(){
+  const a=athData;
+  const price=parseFloat(a.last||0);
+  const open=parseFloat(a.open24h||0);
+  const chg=open>0?((price-open)/open*100).toFixed(2):'N/A';
+  return `ATH/USDT (OKX):
+Giá hiện tại: ${fp6(price)} USDT
+Thay đổi 24h: ${chg}%
+Cao nhất 24h: ${fp6(a.high24h||0)}
+Thấp nhất 24h: ${fp6(a.low24h||0)}
+Khối lượng 24h: ${fk(parseFloat(a.volCcy24h||0))} USDT
+Giá mở cửa: ${fp6(open)}
+Lịch sử 24 nến gần nhất: ${history30.map(x=>fp6(x)).join(', ')}`;
 }
 
-function closeAlertBanner() {
-  document.getElementById('alert-banner').classList.remove('show');
-}
+async function callAI(msg){
+  addMsg('u',msg);
+  document.getElementById('sbtn').disabled=true;
+  const typing=addTyping();
+  chatHist.push({role:'user',content:msg});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        system:`Bạn là Crystal AI - trợ lý giao dịch crypto chuyên nghiệp, nói tiếng Việt, ngắn gọn.
+Người dùng đang trade đồng ATH/USDT trên sàn OKX.
 
-function addAlert(coin, change, price) {
-  const up = change > 0;
-  const card = document.createElement('div');
-  card.className = 'alert-card';
-  card.style.borderColor = up ? '#00ff9d44' : '#ff4d6d44';
-  card.innerHTML = `
-    <div class="alert-card-header">
-      <div class="alert-card-title ${up?'up':'dn'}">${up?'🚀':'📉'} ${coin.sym} ${up?'TĂNG':'GIẢM'} ${Math.abs(change).toFixed(2)}%</div>
-      <div class="alert-card-time">${new Date().toLocaleTimeString('vi-VN')}</div>
-    </div>
-    <div class="alert-card-body">Giá: $${fmtPrice(price)}<br>AI đang phân tích tín hiệu...</div>
-    <button class="alert-card-action" onclick="switchTab('chat');quickAsk('${coin.sym} vừa ${up?'tăng':'giảm'} ${Math.abs(change).toFixed(1)}%, nên làm gì?')">
-      🤖 Hỏi AI ngay
-    </button>`;
-  // Insert into chat panel as notification
-  const chatWrap = document.getElementById('chat-wrap');
-  const notif = document.createElement('div');
-  notif.style.cssText = `background:${up?'#003d1a':'#3d001a'};border:1px solid ${up?'#00ff9d44':'#ff4d6d44'};border-radius:10px;padding:10px 14px;font-size:13px;`;
-  notif.innerHTML = `⚡ <b>${coin.sym}</b> ${up?'tăng':'giảm'} <b>${Math.abs(change).toFixed(2)}%</b> → $${fmtPrice(price)}`;
-  chatWrap.appendChild(notif);
-  chatWrap.scrollTop = chatWrap.scrollHeight;
-}
+Dữ liệu REAL-TIME:
+${buildCtx()}
 
-async function triggerAIAlert(coin, change, price) {
-  const up = change > 0;
-  const prompt = `${coin.name} (${coin.sym}) vừa ${up?'tăng':'giảm'} ${Math.abs(change).toFixed(2)}% trong thời gian ngắn. Giá hiện tại: $${fmtPrice(price)}. Phân tích nhanh và gợi ý hành động cụ thể (mua/bán/giữ) với lý do ngắn gọn. Nếu gợi ý lệnh thì thêm JSON: {"order":{"action":"BUY"/"SELL","coin":"${coin.sym}","price":${price},"tp":0,"sl":0,"reason":"..."}}`;
-  await callAI(prompt, true);
-}
-
-// ====== AI CHAT ======
-function buildMarketCtx() {
-  return COINS.map(c => {
-    const d = prices[c.id];
-    if (!d) return `${c.sym}: N/A`;
-    return `${c.sym}: $${fmtPrice(d.current_price)} | 24h: ${(d.price_change_percentage_24h||0).toFixed(2)}% | Vol: ${fmtK(d.total_volume)}`;
-  }).join('\n');
-}
-
-async function callAI(userMsg, isAuto=false) {
-  if (!isAuto) {
-    appendMsg('user', userMsg);
-    const btn = document.getElementById('send-btn');
-    btn.disabled = true;
-  }
-  const typingEl = appendTyping();
-
-  const systemPrompt = `Bạn là Crystal AI - trợ lý giao dịch crypto chuyên nghiệp, nói tiếng Việt, ngắn gọn súc tích.
-
-Dữ liệu thị trường REAL-TIME:
-${buildMarketCtx()}
-
-Khi gợi ý lệnh: nêu điểm vào, TP (mục tiêu), SL (cắt lỗ), lý do ngắn.
-Nếu muốn tạo lệnh: thêm JSON cuối: {"order":{"action":"BUY"/"SELL","coin":"BTC","price":0,"tp":0,"sl":0,"reason":"..."}}
-Luôn nhắc quản lý rủi ro. Dùng emoji phù hợp.`;
-
-  if (!isAuto) {
-    chatHistory.push({role:'user', content: userMsg});
-  }
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 800,
-        system: systemPrompt,
-        messages: isAuto ? [{role:'user',content:userMsg}] : chatHistory,
+Khi gợi ý lệnh: nêu điểm vào lệnh, TP (chốt lời), SL (cắt lỗ) theo đơn vị USDT, lý do cụ thể.
+Nếu tạo lệnh thêm JSON cuối: {"order":{"action":"BUY"/"SELL","coin":"ATH","price":0.006083,"tp":0.0065,"sl":0.0058,"amount":"50 USDT","reason":"..."}}
+Luôn nhắc quản lý rủi ro. Dùng emoji phù hợp. Ngắn gọn súc tích.`,
+        messages:chatHist
       })
     });
-    const data = await res.json();
-    const reply = data.content?.map(b=>b.text||'').join('') || 'Xin lỗi, có lỗi.';
-
-    // Extract order
-    const orderMatch = reply.match(/\{"order":\{.*?\}\}/s);
-    if (orderMatch) {
-      try {
-        const parsed = JSON.parse(orderMatch[0]);
-        if (parsed.order) addOrder(parsed.order);
-      } catch {}
-    }
-    const cleanReply = reply.replace(/\{"order":\{.*?\}\}/s,'').trim();
-
-    typingEl.remove();
-    appendMsg('ai', cleanReply);
-    if (!isAuto) chatHistory.push({role:'assistant', content: cleanReply});
-  } catch {
-    typingEl.remove();
-    appendMsg('ai', '⚠️ Lỗi kết nối. Thử lại nhé!');
-  }
-
-  if (!isAuto) document.getElementById('send-btn').disabled = false;
+    const data=await res.json();
+    const reply=data.content?.map(b=>b.text||'').join('')||'Xin lỗi, có lỗi.';
+    const m=reply.match(/\{"order":\{.*?\}\}/s);
+    if(m){try{const o=JSON.parse(m[0]);if(o.order)addOrder(o.order);}catch{}}
+    const clean=reply.replace(/\{"order":\{.*?\}\}/s,'').trim();
+    typing.remove();addMsg('ai',clean);
+    chatHist.push({role:'assistant',content:clean});
+  }catch{typing.remove();addMsg('ai','⚠️ Lỗi kết nối. Thử lại nhé!');}
+  document.getElementById('sbtn').disabled=false;
 }
 
-function appendMsg(role, text) {
-  const wrap = document.getElementById('chat-wrap');
-  const el = document.createElement('div');
-  el.className = `msg ${role==='user'?'user':'ai'}`;
-  el.innerHTML = role==='user'
-    ? `<div class="msg-bubble">${text}</div><div class="msg-avatar">👤</div>`
-    : `<div class="msg-avatar">🤖</div><div class="msg-bubble">${text}</div>`;
-  wrap.appendChild(el);
-  wrap.scrollTop = wrap.scrollHeight;
-  return el;
+function addMsg(role,text){
+  const body=document.getElementById('chat-body');
+  const el=document.createElement('div');
+  el.className=`msg ${role==='u'?'u':'ai'}`;
+  el.innerHTML=role==='u'?`<div class="bubble">${text}</div><div class="avatar">👤</div>`:`<div class="avatar">🤖</div><div class="bubble">${text}</div>`;
+  body.appendChild(el);body.scrollTop=body.scrollHeight;return el;
+}
+function addTyping(){
+  const body=document.getElementById('chat-body');
+  const el=document.createElement('div');
+  el.className='msg ai';
+  el.innerHTML=`<div class="avatar">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  body.appendChild(el);body.scrollTop=body.scrollHeight;return el;
+}
+function qa(q){
+  document.querySelectorAll('.panel').forEach(p=>{p.style.display='none';p.classList.remove('on')});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('panel-chat').style.display='flex';
+  document.getElementById('panel-chat').classList.add('on');
+  document.querySelectorAll('.tab')[1].classList.add('on');
+  document.getElementById('cinput').value=q;
+  send();
+}
+async function send(){
+  const inp=document.getElementById('cinput');
+  const t=inp.value.trim();if(!t)return;
+  inp.value='';inp.style.height='auto';
+  await callAI(t);
 }
 
-function appendTyping() {
-  const wrap = document.getElementById('chat-wrap');
-  const el = document.createElement('div');
-  el.className = 'msg ai';
-  el.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
-  wrap.appendChild(el);
-  wrap.scrollTop = wrap.scrollHeight;
-  return el;
+// ── ORDERS ──
+function addOrder(o){
+  orders.unshift({id:Date.now(),...o,status:'pending',time:new Date().toLocaleTimeString('vi-VN')});
+  localStorage.setItem('ath_orders',JSON.stringify(orders));
+  const n=orders.filter(x=>x.status==='pending').length;
+  document.getElementById('tab-orders').textContent=`📋 Lệnh${n?` (${n})`:''}`;
 }
-
-function quickAsk(q) {
-  switchTabDirect('chat');
-  document.getElementById('chat-input').value = q;
-  sendChat();
-}
-
-function switchTabDirect(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.panel').forEach(p => { p.style.display='none'; p.classList.remove('active'); });
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  const panel = document.getElementById('panel-'+tab);
-  panel.style.display = 'flex';
-  panel.classList.add('active');
-  document.querySelectorAll('.nav-tab')[tab==='market'?0:tab==='chat'?1:tab==='orders'?2:3].classList.add('active');
-}
-
-async function sendChat() {
-  const inp = document.getElementById('chat-input');
-  const text = inp.value.trim();
-  if (!text) return;
-  inp.value = '';
-  inp.style.height = 'auto';
-  await callAI(text);
-}
-
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
-}
-
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 80) + 'px';
-}
-
-// ====== ORDERS ======
-function addOrder(o) {
-  orders.unshift({id: Date.now(), ...o, status:'pending', time: new Date().toLocaleTimeString('vi-VN')});
-  localStorage.setItem('orders', JSON.stringify(orders));
-  if (activeTab === 'orders') renderOrders();
-  document.querySelectorAll('.nav-tab')[2].textContent = `📋 Lệnh (${orders.filter(x=>x.status==='pending').length})`;
-}
-
-function renderOrders() {
-  const list = document.getElementById('orders-list');
-  if (orders.length === 0) {
-    list.innerHTML = '<div class="alert-empty">📋 Chưa có lệnh nào<br><br>Hỏi AI để nhận gợi ý!</div>';
-    return;
-  }
-  list.innerHTML = orders.map(o => `
-    <div class="order-card">
-      <div class="order-top">
-        <div class="order-action ${o.action==='BUY'?'up':'dn'}">${o.action==='BUY'?'▲ MUA':'▼ BÁN'} ${o.coin}</div>
-        <div class="order-status ${o.status==='confirmed'?'status-confirmed':o.status==='cancelled'?'status-cancelled':'status-pending'}">
-          ${o.status==='confirmed'?'✓ ĐÃ ĐẶT':o.status==='cancelled'?'✗ HUỶ':'⏳ CHỜ'}
-        </div>
+function renderOrders(){
+  const list=document.getElementById('olist');
+  if(!orders.length){list.innerHTML='<div class="empty">📋 Chưa có lệnh nào<br>Hỏi AI để nhận gợi ý!</div>';return;}
+  list.innerHTML=orders.map(o=>`
+    <div class="ocard">
+      <div class="otop">
+        <div class="oaction ${o.action==='BUY'?'up':'dn'}">${o.action==='BUY'?'▲ MUA':'▼ BÁN'} ${o.coin}</div>
+        <div class="ostatus ${o.status==='confirmed'?'sc':o.status==='cancelled'?'sx':'sp'}">${o.status==='confirmed'?'✓ ĐÃ ĐẶT':o.status==='cancelled'?'✗ HUỶ':'⏳ CHỜ'}</div>
       </div>
-      <div class="order-grid">
-        <div class="order-field"><div class="order-field-label">Vào lệnh</div><div class="order-field-val">$${o.price?.toLocaleString()}</div></div>
-        <div class="order-field"><div class="order-field-label">Số lượng</div><div class="order-field-val">${o.amount||'—'}</div></div>
-        <div class="order-field"><div class="order-field-label">🎯 Mục tiêu</div><div class="order-field-val up">$${o.tp?.toLocaleString()}</div></div>
-        <div class="order-field"><div class="order-field-label">🛑 Cắt lỗ</div><div class="order-field-val dn">$${o.sl?.toLocaleString()}</div></div>
+      <div class="ogrid">
+        <div><div class="olabel">Vào lệnh</div><div class="oval">${o.price} USDT</div></div>
+        <div><div class="olabel">Số tiền</div><div class="oval">${o.amount||'—'}</div></div>
+        <div><div class="olabel">🎯 Chốt lời</div><div class="oval up">${o.tp} USDT</div></div>
+        <div><div class="olabel">🛑 Cắt lỗ</div><div class="oval dn">${o.sl} USDT</div></div>
       </div>
-      ${o.reason ? `<div class="order-reason">"${o.reason}"</div>` : ''}
-      ${o.status==='pending' ? `<div class="order-btns">
-        <button class="order-btn btn-confirm" onclick="updateOrder(${o.id},'confirmed')">✓ Đã đặt trên OKX</button>
-        <button class="order-btn btn-cancel" onclick="updateOrder(${o.id},'cancelled')">Huỷ</button>
-      </div>` : ''}
-      <div class="order-time">${o.time}</div>
+      ${o.reason?`<div class="oreason">"${o.reason}"</div>`:''}
+      ${o.status==='pending'?`<div class="obtns">
+        <button class="obtn bconf" onclick="upOrd(${o.id},'confirmed')">✓ Đã đặt trên OKX</button>
+        <button class="obtn bcanc" onclick="upOrd(${o.id},'cancelled')">Huỷ</button>
+      </div>`:''}
+      <div style="font-size:10px;color:#2a4060;margin-top:6px">${o.time}</div>
     </div>`).join('');
 }
-
-function updateOrder(id, status) {
-  orders = orders.map(o => o.id===id ? {...o,status} : o);
-  localStorage.setItem('orders', JSON.stringify(orders));
+function upOrd(id,status){
+  orders=orders.map(o=>o.id===id?{...o,status}:o);
+  localStorage.setItem('ath_orders',JSON.stringify(orders));
   renderOrders();
-  const pending = orders.filter(x=>x.status==='pending').length;
-  document.querySelectorAll('.nav-tab')[2].textContent = `📋 Lệnh${pending?` (${pending})`:''}`;
+  const n=orders.filter(x=>x.status==='pending').length;
+  document.getElementById('tab-orders').textContent=`📋 Lệnh${n?` (${n})`:''}`;
 }
 
-// ====== SETTINGS ======
-function toggleAlert() {
-  alertEnabled = !alertEnabled;
-  document.getElementById('toggle-alert').classList.toggle('on', alertEnabled);
-}
-
-// ====== PWA INSTALL ======
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('install-btn').style.display = 'block';
-  document.getElementById('install-note').style.display = 'none';
-});
-
-async function installPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const result = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('install-btn').style.display = 'none';
-}
-
-// ====== INIT ======
-fetchPrices();
-setInterval(fetchPrices, 60000);
-
-// Register Service Worker
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
+// ── INIT ──
+fetchATH();
+fetchOthers();
+setInterval(fetchATH,30000);
+setInterval(fetchOthers,120000);
 </script>
 </body>
 </html>
